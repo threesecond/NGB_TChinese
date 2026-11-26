@@ -1,0 +1,17 @@
+# Local archive & third-party font binaries (download separately per README)
+_archive/
+_fonts/
+
+# Build & release artifacts (upload release ZIPs via GitHub Releases)
+build/
+release/
+
+# Extracted & generated game images (rebuilt locally via tools/extract_images.py & build_maps.py)
+images/
+
+# Python & OS / Office temp files
+__pycache__/
+*.py[cod]
+~$*.xlsx
+.DS_Store
+Thumbs.db
