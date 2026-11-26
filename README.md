@@ -6,6 +6,11 @@
 > - **純差異補丁格式（`NGBP v1`，約 5.3 MB）**：不含任何原版遊戲檔案、貼圖、音訊或 Xbox 程式碼。
 > - **跨平台與預設繪圖器支援**：支援 Windows（可攜模式／標準模式）與 Linux／Steam Deck，適用預設 `d3d` 與 `xemu` 繪圖器。
 
+### 檔案下載
+> **[前往 Releases 頁面下載最新版安裝包（`NGBrecomp_TChinese_v*.zip`）](https://github.com/threesecond/NGB_TChinese/releases/latest)**
+>
+> 一般玩家請直接從 Releases 下載打包好的安裝壓縮檔（內含一鍵安裝／還原腳本與差異補丁），**無須**下載本頁原始碼（`Code → Download ZIP`）。
+
 ---
 
 ## 實機畫面預覽
@@ -61,7 +66,7 @@
 
 ## 安裝方式
 
-請至右側 **Releases** 頁面下載最新版的 `NGBrecomp_TChinese_v*.zip`。
+請至 **[Releases 頁面](https://github.com/threesecond/NGB_TChinese/releases/latest)** 下載最新版的 `NGBrecomp_TChinese_v*.zip`（切勿下載原始碼壓縮包）。
 
 ### Windows（無須安裝 Python 或額外工具）
 
