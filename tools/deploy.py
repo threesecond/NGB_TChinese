@@ -363,12 +363,13 @@ def patch_cpstart(spr, titles_16):
 
 
 def parse_sty_blocks(blob):
-    """解析 stry_dat (.sty) 內所有 16-byte 對齊的六語區塊（5 個 0x0C 分隔），回傳 [(start, end, parts, jp), ...]。"""
+    """解析 stry_dat (.sty) 內所有 16-byte 對齊的文字區塊（支援 6 語 5 個 0x0C、尾端多 1 個 0x0C、ref 雙語 1 個 0x0C、以及 ref 無 0x0C），回傳 [(start, end, parts, jp), ...]。"""
     if not blob.startswith(b"stry_dat"):
         return []
     base = struct.unpack_from("<I", blob, 0x20)[0]
     n = len(blob)
     ref_addrs = set()
+    ref_addrs_strict = set()
     for off4 in range(base, n - 8, 4):
         op = struct.unpack_from("<I", blob, off4)[0]
         if op in STY_STRING_OPS:
@@ -376,7 +377,30 @@ def parse_sty_blocks(blob):
             abs_t = base + v
             if base <= abs_t < n and abs_t % 16 == 0:
                 ref_addrs.add(abs_t)
+                if op != 0x000000F0:
+                    ref_addrs_strict.add(abs_t)
+
+    def valid_multi(blk, p):
+        cnt = blk.count(b"\x0c")
+        if cnt not in (1, 5, 6):
+            return None
+        if cnt == 1 and p not in ref_addrs_strict:
+            return None
+        parts = blk.split(b"\x0c")
+        if cnt == 6 and parts[6] != b"":
+            return None
+        if any(b < 0x09 or (0x0E <= b < 0x20) for b in parts[1]):
+            return None
+        try:
+            jp = parts[0].decode("cp932")
+        except Exception:
+            return None
+        if any(ord(c) < 0x20 and c not in "\n\r\t" for c in jp):
+            return None
+        return parts, jp
+
     results = []
+    covered = []
     pos = base
     last_end = base
     while True:
@@ -393,44 +417,49 @@ def parse_sty_blocks(blob):
         while lo_aligned + 16 <= ff and all(b in (0x00, 0x90) for b in blob[lo_aligned:lo_aligned + 16]):
             lo_aligned += 16
         chosen = None
+        parsed = None
         if lo_aligned in ref_addrs:
-            chosen = lo_aligned
-        else:
+            parsed = valid_multi(blob[lo_aligned:end], lo_aligned)
+            if parsed is not None:
+                chosen = lo_aligned
+        if chosen is None:
             for p in range(lo_aligned, ff + 1, 16):
                 if p in ref_addrs:
-                    blk = blob[p:end]
-                    if blk.count(b"\x0c") == 5:
-                        parts = blk.split(b"\x0c")
-                        if not any(b < 0x09 or (0x0E <= b < 0x20) for b in parts[1]):
-                            try:
-                                parts[0].decode("cp932")
-                                chosen = p
-                                break
-                            except Exception:
-                                pass
-            if chosen is None and lo_aligned <= ff:
-                blk = blob[lo_aligned:end]
-                if blk.count(b"\x0c") == 5:
-                    parts = blk.split(b"\x0c")
-                    if not any(b < 0x09 or (0x0E <= b < 0x20) for b in parts[1]):
-                        try:
-                            parts[0].decode("cp932")
-                            chosen = lo_aligned
-                        except Exception:
-                            pass
+                    parsed = valid_multi(blob[p:end], p)
+                    if parsed is not None:
+                        chosen = p
+                        break
+        if chosen is None and lo_aligned <= ff:
+            parsed = valid_multi(blob[lo_aligned:end], lo_aligned)
+            if parsed is not None:
+                chosen = lo_aligned
         if chosen is not None:
-            blk = blob[chosen:end]
-            parts = blk.split(b"\x0c")
-            if len(parts) == 6 and not any(b < 0x09 or (0x0E <= b < 0x20) for b in parts[1]):
-                try:
-                    jp = parts[0].decode("cp932")
-                    results.append((chosen, end, parts, jp))
-                    last_end = end + 1
-                    pos = end + 1
-                    continue
-                except Exception:
-                    pass
+            parts, jp = parsed
+            results.append((chosen, end, parts, jp))
+            covered.append((chosen, end))
+            last_end = end + 1
+            pos = end + 1
+            continue
         pos = ff + 1
+
+    # 補充掃描被 STY_STRING_OPS（不含 0xF0）直接指向但遺漏 0x0C 分隔符的文字區塊（例如 tln_a 的「本日貸切」）
+    for addr in sorted(ref_addrs_strict):
+        if any(s <= addr <= e for s, e in covered):
+            continue
+        end = blob.find(b"\x00", addr, min(n, addr + 8192))
+        if end <= addr:
+            continue
+        blk = blob[addr:end]
+        if b"\x0c" in blk:
+            continue
+        try:
+            jp = blk.decode("cp932")
+        except Exception:
+            continue
+        if any(ord(c) < 0x20 and c not in "\n\r\t" for c in jp):
+            continue
+        results.append((addr, end, [blk], jp))
+    results.sort(key=lambda r: r[0])
     return results
 
 
@@ -788,16 +817,28 @@ def main():
             for start, end, parts, skey, szh, tid in matched:
                 zb = enc_str(szh, (tid,), True, skey)
                 blen = end - start
-                rest = b"\x0c" + b"\x0c".join(parts[1:])
-                if len(zb) + len(rest) <= blen:
-                    nblk = zb + rest + b"\x00" * (blen - len(zb) - len(rest))
+                n0c = len(parts) - 1
+                if n0c == 0:
+                    # 原版遺漏 0x0C 分隔符、日英連寫的區塊（如 tln_a「本日貸切」）：補入 0x0C 保留英文並讓日文模式只顯示中文
+                    en_idx = parts[0].find(b"The sign says")
+                    if en_idx != -1 and len(zb) + 1 + (len(parts[0]) - en_idx) <= blen:
+                        en_tail = parts[0][en_idx:]
+                        nblk = zb + b"\x0c" + en_tail + b"\x00" * (blen - len(zb) - 1 - len(en_tail))
+                    else:
+                        assert len(zb) <= blen, f"{afs_nm}/{m_nm} {skey} 中文 {len(zb)}B 超過空間 {blen}B"
+                        nblk = zb + b"\x00" * (blen - len(zb))
+                    assert len(nblk) == blen
                 else:
-                    assert len(zb) + 5 <= blen, f"{afs_nm}/{m_nm} {skey} 中文 {len(zb)}B 超過六語總空間 {blen}B"
-                    en_room = blen - len(zb) - 5
-                    en_keep = parts[1][:en_room]
-                    nblk = zb + b"\x0c" + en_keep + b"\x0c\x0c\x0c\x0c"
-                    nblk += b"\x00" * (blen - len(nblk))
-                assert len(nblk) == blen and nblk.count(b"\x0c") == 5
+                    rest = b"\x0c" + b"\x0c".join(parts[1:])
+                    if len(zb) + len(rest) <= blen:
+                        nblk = zb + rest + b"\x00" * (blen - len(zb) - len(rest))
+                    else:
+                        assert len(zb) + n0c <= blen, f"{afs_nm}/{m_nm} {skey} 中文 {len(zb)}B 超過多語總空間 {blen}B"
+                        en_room = blen - len(zb) - n0c
+                        en_keep = parts[1][:en_room]
+                        nblk = zb + b"\x0c" + en_keep + b"\x0c" * (n0c - 1)
+                        nblk += b"\x00" * (blen - len(nblk))
+                    assert len(nblk) == blen and nblk.count(b"\x0c") == n0c
                 sbuf[start:end] = nblk
                 sty_patched_occ += 1
                 sty_verify_recs.append((afs_nm, m_nm, mo_ + start, mo_ + start + len(zb), skey, szh))
@@ -946,7 +987,7 @@ def main():
     for afs_nm, m_nm, a_start, a_end, skey, szh in sty_verify_recs:
         abuf = sty_archives[afs_nm][0]
         b = bytes(abuf[a_start:a_end])
-        assert abuf[a_end] == 0x0C, f"{afs_nm}/{m_nm} {skey} 結尾不是 0x0C"
+        assert abuf[a_end] in (0x0C, 0x00), f"{afs_nm}/{m_nm} {skey} 結尾不是 0x0C/0x00"
         s, i = "", 0
         while i < len(b):
             if b[i] < 0x80:

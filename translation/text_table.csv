@@ -5320,3 +5320,74 @@ from the Main Menu to use it.","已新增服裝。
 按住左扳機並選擇　ＮＥＷ　ＧＡＭＥ
 即可使用。
 　　　　　　　　　　　　　　　　　@BX繼續",機翻,23,4,145,43,4,148,151,105,45,3,105,0,@BX,表外 .rdata 硬編碼（解鎖新服裝提示（左扳機））
+STY-0384,sty,場景互動,384,st02,"二等機関士の報告書
+
+２月２０日に扉のロックが全解除された問題について。
+原因は後部ゴンドラにある主電源装置の故障です。
+装置の老朽化による電圧不安定で安全装置が作動し、
+非常電源に切替りました。この場合、有事の安全策として
+扉のロックは全解除されます。
+電源まわりの早期の改善が必要です。","A report from a junior officer lies on the captain's desk:
+
+~This is regarding the incident on February 22nd in which all 
+of the locks were deactivated. The source of the problem was 
+found to be a malfunction of the primary power supply unit in
+the aft cabin. Voltage irregularities caused by the aging of 
+the unit caused the failsafes to kick in, activating emergency
+power. In this type of situation, all locks aboard ship are de-
+activated as a safety measure.
+
+I recommend that we upgrade our electrical 
+system as soon as possible.""","二等輪機士報告書
+
+關於２月２０日所有門鎖全部解除一事。
+原因係後部船艙的主電源裝置故障所致。
+因裝置老舊導致電壓不穩，觸發安全裝置作動，
+進而切換至緊急電源。此情況下為緊急安全對策，
+所有門鎖皆會全面解除。
+電源周邊設備實有儘速改善之必要。",機翻,26,8,138,26,8,283,3311,540,63,12,540,3311,,飛空艇 (zppln; 4處；原檔 6 個 0x0C)
+STY-0385,sty,場景互動,385,st02,"二等機関士の報告書
+
+「２月２０日に扉のロックが全解除された問題について。
+原因は後部ゴンドラにある主電源装置の故障です。
+装置の老朽化による電圧不安定で安全装置が作動し、非常
+電源に切替りました。この場合、有事の安全策として扉の
+ロックは全解除されます。
+電源まわりの早期の改善が必要です」","A report from a junior officer lies on the captain's desk:
+
+~This is regarding the incident on February 22nd in which all 
+of the locks were deactivated. The source of the problem was 
+found to be a malfunction of the primary power supply unit in
+the aft cabin. Voltage irregularities caused by the aging of 
+the unit caused the failsafes to kick in, activating emergency
+power. In this type of situation, all locks aboard ship are de-
+activated as a safety measure.
+
+I recommend that we upgrade our electrical 
+system as soon as possible.""","二等輪機士報告書
+
+「關於２月２０日所有門鎖全部解除一事。
+原因係後部船艙的主電源裝置故障所致。
+因裝置老舊導致電壓不穩，觸發安全裝置作動，
+進而切換至緊急電源。此情況下為緊急安全對策，
+所有門鎖皆會全面解除。
+電源周邊設備實有儘速改善之必要。」",機翻,26,8,139,26,8,285,3312,540,63,12,540,3312,,飛空艇任務 (zppln; 2處；原檔 6 個 0x0C)
+STY-0386,sty,場景互動,386,st01,"倒した敵の霊力・・・すなわち『エッセンス』を、
+おのれの攻撃力に転じる禁じ手だ。
+絶技こそは極意！
+・・・試してみるか？","These techniques are secret arts that use the souls 
+of vanquished enemies, called Essence, to boost the 
+strength of your attacks. These Ultimate Techniques 
+are the one of the intricacies of the Ninja way!
+...Shall we try it?","將擊倒敵人的靈力……亦即『魂』，
+轉化為自身攻擊力的禁忌招式。
+絕技正是武道極意！
+……要試試看嗎？",機翻,23,4,57,23,4,117,1304,227,52,5,227,1304,,忍者堡壘 (yasik; 8處；原檔 6 個 0x0C)
+STY-0387,sty,場景互動,387,st01,この武器は使えそうだ。,This weapon looks useful...,這把武器看來派得上用場。,機翻,11,1,11,11,1,22,164,27,27,1,27,164,,隼之里／忍者堡壘 (ssato/yasik; 10處；原檔 6 個 0x0C)
+STY-0388,sty,場景互動,388,st03,"「本日貸切」
+
+・・・と書いてある。The sign says that the bar is full with
+ customers with reservations.","The sign says that the bar is full with
+ customers with reservations.","「今日包場」
+
+……上面如此寫著。",機翻,30,4,50,29.5,4,103,103,69,39,2,69,103,,泰隆市區漢斯酒吧告示 (tln_a; 24處；原檔遺漏 0x0C)
